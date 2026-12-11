@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Смарт зал — мейрамхана үстелдерін ИИ бақылайды</title>
+<meta name="description" content="Смарт зал: камера мен ИИ мейрамхана үстелдерінің күйін анықтап, даяшыға Telegram арқылы хабар береді. Бейне сақталмайды, беттер бұлыңғырланады.">
+<meta property="og:title" content="Смарт зал — мейрамхана үстелдерін ИИ бақылайды">
+<meta property="og:description" content="Қонақ отырды — даяшы біледі. Үстел босады — тазалауға хабар барады.">
+<meta property="og:image" content="assets/hero.jpg">
+<style>
+  :root {
+    --bg: #0d0f13; --panel: #151820; --panel2: #1b1f29; --line: #252a35; --text: #e8eaf0; --muted: #8a92a6;
+    --free: #3ecf8e; --waiting: #4f8cff; --occupied: #ff5d5d; --cleaning: #ffc53d; --accent: #4f8cff;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  a { color: var(--accent); }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  nav { position: sticky; top: 0; z-index: 5; background: rgba(13,15,19,.88); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  nav .wrap { display: flex; align-items: center; gap: 22px; height: 58px; }
+  .brand { font-weight: 800; font-size: 18px; color: var(--text); text-decoration: none; }
+  .brand span { color: var(--accent); }
+  nav .links { margin-left: auto; display: flex; gap: 20px; font-size: 15px; }
+  nav .links a { color: var(--muted); text-decoration: none; }
+  nav .links a:hover { color: var(--text); }
+
+  header.hero { padding: 72px 0 40px; }
+  .eyebrow { display: inline-block; font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--cleaning); background: #2a2108; border: 1px solid #4a3a10; padding: 4px 12px; border-radius: 999px; }
+  h1 { font-size: clamp(36px, 6vw, 60px); line-height: 1.08; margin: 18px 0 18px; letter-spacing: -.02em; max-width: 14ch; }
+  h1 em { font-style: normal; color: var(--accent); }
+  .lead { font-size: 20px; color: #c3c8d6; max-width: 46ch; margin: 0 0 30px; }
+  .shot { margin-top: 44px; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 30px 80px rgba(0,0,0,.5); }
+  .shot img { display: block; width: 100%; height: auto; }
+  .caption { color: var(--muted); font-size: 14px; margin-top: 10px; }
+
+  section { padding: 72px 0; border-top: 1px solid var(--line); }
+  h2 { font-size: clamp(26px, 3.5vw, 36px); margin: 0 0 12px; letter-spacing: -.01em; }
+  .sub { color: var(--muted); margin: 0 0 36px; max-width: 60ch; }
+
+  .problems { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .p { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 22px; }
+  .p b { display: block; font-size: 18px; margin-bottom: 6px; }
+  .p span { color: var(--muted); font-size: 15px; }
+
+  .flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; counter-reset: s; }
+  .step { position: relative; padding: 0 18px 0 0; }
+  .step::before { counter-increment: s; content: counter(s); display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--panel2); border: 1px solid var(--line); font-weight: 700; margin-bottom: 14px; }
+  .step:not(:last-child)::after { content: ""; position: absolute; top: 20px; left: 52px; right: 12px; height: 1px; background: var(--line); }
+  .step b { display: block; margin-bottom: 4px; }
+  .step span { color: var(--muted); font-size: 15px; }
+
+  .states { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .st { background: var(--panel); border: 1px solid var(--line); border-top: 4px solid var(--c); border-radius: 12px; padding: 18px; }
+  .st .n { font-weight: 700; color: var(--c); }
+  .st p { margin: 6px 0 0; color: var(--muted); font-size: 15px; }
+  .arrow { color: var(--muted); font-size: 14px; margin-top: 14px; }
+
+  .feat { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .f { display: flex; gap: 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 20px; }
+  .f .ic { font-size: 24px; line-height: 1; }
+  .f b { display: block; margin-bottom: 4px; }
+  .f span { color: var(--muted); font-size: 15px; }
+
+  .two { display: grid; grid-template-columns: 1.1fr 1fr; gap: 36px; align-items: center; }
+  .two ul { margin: 0; padding-left: 20px; color: #c3c8d6; }
+  .two li { margin: 8px 0; }
+  .two .shot { margin: 0; }
+
+  .privacy { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .status { background: linear-gradient(135deg, #12243f, #182033); border: 1px solid #24406b; border-radius: 16px; padding: 28px; }
+  .status h3 { margin: 0 0 10px; }
+  .status p { margin: 0; color: #c7d5ee; }
+  .road { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 20px; }
+  .road .p span { font-size: 14px; }
+
+  footer { border-top: 1px solid var(--line); padding: 36px 0 48px; color: var(--muted); font-size: 14px; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: space-between; }
+  footer b { color: var(--text); }
+
+  @media (max-width: 860px) {
+    nav .links { display: none; }
+    .problems, .states, .privacy, .road { grid-template-columns: 1fr 1fr; }
+    .flow { grid-template-columns: 1fr 1fr; gap: 26px; }
+    .step::after { display: none; }
+    .feat, .two { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 540px) {
+    .problems, .states, .privacy, .road, .flow { grid-template-columns: 1fr; }
+    header.hero { padding-top: 44px; }
+  }
+</style>
+</head>
+<body>
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#">Smart<span>Hall</span></a>
+    <div class="links">
+      <a href="#how">Қалай жұмыс істейді</a>
+      <a href="#features">Мүмкіндіктер</a>
+      <a href="#privacy">Құпиялылық</a>
+      <a href="#status">Жоба күйі</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="eyebrow">Прототип · 2026</span>
+    <h1>Қонақ отырды — <em>даяшы біледі</em></h1>
+    <p class="lead">«Смарт зал» мейрамхананың бар камерасы арқылы үстелдердің күйін анықтайды: қонақ отырғанын, даяшы күтіп отырғанын, үстел тазалауды қажет ететінін. Хабар даяшының телефонына бірден барады.</p>
+    <div class="shot"><img src="assets/hero.jpg" alt="Алты үстелдің күйі түрлі түспен белгіленген демо зал: бос, күтуде, бос емес, тазалау керек" width="1920" height="1080"></div>
+    <div class="caption">Демо режимі: әр үстелдің күйі мен таймері нақты уақытта жаңарады.</div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <h2>Мәселе</h2>
+    <p class="sub">Толы залда менеджер бәрін көзбен қадағалай алмайды. Ал әр ұмытылған үстел — ренжіген қонақ пен жоғалған табыс.</p>
+    <div class="problems">
+      <div class="p"><b>Қонақ күтіп қалады</b><span>Отырды, бірақ даяшы байқамады. Мәзірсіз 10 минут — қонақ кетіп қалуы мүмкін.</span></div>
+      <div class="p"><b>Үстел бос тұрады</b><span>Қонақ кетті, бірақ ыдыс жиналмаған. Есік алдында кезек, ал үстел жарты сағат тазаланбай тұр.</span></div>
+      <div class="p"><b>Дерек жоқ</b><span>Иесі қанша күткенін, үстел айналымын, қай сағатта зал толатынын білмейді.</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <h2>Қалай жұмыс істейді</h2>
+    <p class="sub">Жаңа құрылғы орнатудың қажеті жоқ: залдағы камера мен кәдімгі компьютер жеткілікті.</p>
+    <div class="flow">
+      <div class="step"><b>Камера</b><span>Залдағы бар IP-камера немесе веб-камера.</span></div>
+      <div class="step"><b>ИИ</b><span>Нейрожелі адамдарды табады, әр үстелдің аймағында қанша адам отырғанын санайды.</span></div>
+      <div class="step"><b>Күй</b><span>Әр үстелге күй беріледі, кездейсоқ қозғалыстар сүзіледі.</span></div>
+      <div class="step"><b>Хабар</b><span>Даяшыға Telegram, иесіне — нақты уақыттағы dashboard.</span></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Үстелдің төрт күйі</h2>
+    <p class="sub">Әр үстел бір циклден өтеді. Даяшы бір батырмамен келгенін не тазалағанын белгілейді.</p>
+    <div class="states">
+      <div class="st" style="--c:var(--free)"><span class="n">Бос</span><p>Үстел дайын, қонақ отыра алады.</p></div>
+      <div class="st" style="--c:var(--waiting)"><span class="n">Күтуде</span><p>Қонақ отырды, даяшы әлі келген жоқ. Таймер жүреді.</p></div>
+      <div class="st" style="--c:var(--occupied)"><span class="n">Бос емес</span><p>Даяшы «Келдім» басты — қызмет көрсетіліп жатыр.</p></div>
+      <div class="st" style="--c:var(--cleaning)"><span class="n">Тазалау керек</span><p>Қонақтар кетті. «Тазаланды» басылса, үстел қайта бос.</p></div>
+    </div>
+    <p class="arrow">Бос → Күтуде → «Келдім» → Бос емес → қонақ кетті → Тазалау керек → «Тазаланды» → Бос</p>
+  </div>
+</section>
+
+<section id="features">
+  <div class="wrap">
+    <h2>Мүмкіндіктер</h2>
+    <p class="sub">Прототипте қазірдің өзінде жұмыс істейтін функциялар.</p>
+    <div class="feat">
+      <div class="f"><span class="ic">⏱️</span><div><b>Күту ескертуі</b><span>Қонақ белгіленген уақыттан (мысалы, 5 минут) артық күтсе, даяшыға Telegram-ға хабар барады.</span></div></div>
+      <div class="f"><span class="ic">📲</span><div><b>Бір батырма</b><span>«Келдім» және «Тазаланды» — Telegram хабарламасында да, dashboard-та да.</span></div></div>
+      <div class="f"><span class="ic">🔮</span><div><b>«Бірінші босайды» болжамы</b><span>Қай үстел шамамен қашан босайтынын үстелдің өз тарихы бойынша есептейді.</span></div></div>
+      <div class="f"><span class="ic">📊</span><div><b>Күндік аналитика</b><span>Орташа күту, үстел айналымы, қонақ саны, сағат бойынша жүктеме — кешегімен салыстыру.</span></div></div>
+      <div class="f"><span class="ic">✏️</span><div><b>Үстелдерді браузерде белгілеу</b><span>Кадрдың үстіне әр үстелдің шекарасын тышқанмен саласыз — бар болғаны бірнеше минут.</span></div></div>
+      <div class="f"><span class="ic">🌐</span><div><b>Қазақша және орысша</b><span>Интерфейс пен Telegram хабарламалары екі тілде.</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap two">
+    <div>
+      <h2>Мейрамхана иесіне</h2>
+      <p class="sub" style="margin-bottom:18px">Барлық үстелдер бір экранда — залда болмасаңыз да.</p>
+      <ul>
+        <li>Қай үстел қанша уақыт күтіп отыр — түсімен және таймермен</li>
+        <li>Бүгінгі көрсеткіштер және кешегімен салыстыру</li>
+        <li>Оқиғалар тарихы: кім, қашан келді, қашан тазалады</li>
+        <li>Әр мейрамханаға жеке логин (бұлт режимі әзірленуде)</li>
+      </ul>
+    </div>
+    <div class="shot"><img src="assets/dashboard.jpg" alt="Dashboard: зал кадры, үстелдер тізімі, таймерлер мен батырмалар" width="800" height="500"></div>
+  </div>
+</section>
+
+<section id="privacy">
+  <div class="wrap">
+    <h2>Құпиялылық</h2>
+    <p class="sub">Жүйе адамдарды емес, үстелдердің күйін бақылайды.</p>
+    <div class="privacy">
+      <div class="p"><b>Бейне сақталмайды</b><span>Кадрлар жадта өңделеді де, бірден жойылады. Дискіге видео жазылмайды.</span></div>
+      <div class="p"><b>Беттер бұлыңғыр</b><span>Экранда көрсетілетін әр кадрда адамдардың беті автоматты түрде жасырылады.</span></div>
+      <div class="p"><b>Тану жоқ</b><span>Жүйе адамның кім екенін анықтамайды — тек үстел басында адам бар-жоғын санайды.</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="status">
+  <div class="wrap">
+    <div class="status">
+      <h3>Жоба күйі: жұмыс істейтін прототип</h3>
+      <p>Нақты камерамен және демо режимінде тексерілді: адамды табу, төрт күй, Telegram хабарламалары мен батырмалары, dashboard, аналитика, болжам. Келесі кезең — бұлт нұсқасы және алғашқы мейрамханада пилот.</p>
+    </div>
+    <div class="road">
+      <div class="p"><b>Бұлт</b><span>Әр иесіне жеке логин, интернет арқылы dashboard.</span></div>
+      <div class="p"><b>Пилот</b><span>Нақты мейрамханада 2–4 апта сынақ, көрсеткіштерді өлшеу.</span></div>
+      <div class="p"><b>Кеңейту</b><span>Бірнеше камера, POS жүйесімен байланыс, бірнеше филиал.</span></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div><b>© 2026 Bekzat.</b> Барлық құқықтар қорғалған.<br>«Смарт зал» атауы, идеясы, дизайны, мәтіндері мен суреттері автордың меншігі. Автордың жазбаша рұқсатынсыз көшіруге және пайдалануға болмайды.</div>
+    <div>Байланыс: <a href="https://github.com/gauharbaltabaeva40-netizen">GitHub</a></div>
+  </div>
+</footer>
+</body>
+</html>
